@@ -11,6 +11,9 @@ RUN mv .docker/.env.template .env
 RUN npm ci
 RUN npm run build
 
+# Remove non-runtime files before copying into the runtime stage
+RUN rm -rf .github .vscode app examples tests
+
 FROM node:24-trixie-slim AS runtime
 LABEL org.opencontainers.image.authors="github.com/houthacker"
 
@@ -18,8 +21,7 @@ EXPOSE 3000
 
 # Copy distribution build 
 WORKDIR /app
-COPY --from=builder --exclude=.github --exclude=.vscode --exclude=app \
-    --exclude=examples --exclude=tests /app /app
+COPY --from=builder /app /app
 
 # Change default shell to bash
 RUN chsh -s /usr/bin/bash
