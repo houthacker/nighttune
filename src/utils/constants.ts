@@ -25,6 +25,15 @@ export const ServiceEnvVars = {
     [OptionalService.DistributedTracing]: [process.env.NEXT_PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT],
 }
 
+export function getServiceEnvVars(service: OptionalService): (string | undefined)[] {
+    switch (service) {
+        case OptionalService.Captcha:
+            return [process.env.NEXT_PUBLIC_CAPTCHA_BASE_URL, process.env.NEXT_PUBLIC_CAPTCHA_SITEKEY]
+        case OptionalService.DistributedTracing:
+            return [process.env.NEXT_PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT]
+    }
+}
+
 export const SMOOTHING_MIN_BASAL_ELEMENTS: number = 5
 
 export interface ErrorInfo {
