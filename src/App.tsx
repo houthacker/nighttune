@@ -39,18 +39,16 @@ import HighlightOffOutlinedIcon from '@mui/icons-material/HighlightOffOutlined'
 import store from './utils/localStore'
 import { OptionalService } from './utils/constants'
 import { isServiceEnabled } from './utils/optionalServices'
+import {
+  STEPS as steps,
+  getNextMaxCompletedStep,
+  getPreviousStep,
+  isStepButtonDisabled,
+  isStepCompleted,
+} from './utils/steps'
 
 import type { Dispatch, SetStateAction } from 'react'
 import type { Store } from './utils/localStore'
-
-// The steps to successfully queue an autotune job
-const steps = [
-  { name: 'ns_instance', display_name: 'Nightscout instance' }, 
-  { name: 'profile_details', display_name: 'Profile details' }, 
-  { name: 'profile_conversion', display_name: 'Profile conversion' },
-  { name: 'autotune_job_status', display_name: 'Autotune job status' },
-  { name: 'gdpr_overview', display_name: 'My data'}
-]
 
 
 /**
@@ -95,28 +93,12 @@ export default function App(props: any) {
   // Read data from local storage into ns store if it is not initialized yet.
   store.init()
 
-  React.useEffect(() => {
-    if (activeStep === 4) {
-      return
-    }
-
-    setMaxCompletedStep(activeStep - 1)
-  }, [activeStep])
-
-
-  const isStepCompleted = (index: number): boolean => {
-    return index === 4 || index <= maxCompletedStep
-  }
-
-  const isStepButtonDisabled = (index: number): boolean => {
-    return index !== 4 && !isStepCompleted(index)
-  }
-
   const handleNext = () => {
+    setMaxCompletedStep(current => getNextMaxCompletedStep(activeStep, current))
     setActiveStep(activeStep + 1)
   }
   const handlePrevious = () => {
-    setActiveStep(activeStep - 1)
+    setActiveStep(getPreviousStep(activeStep, maxCompletedStep))
   }
   const handleResetData = () => {
     setAlertOpen(true)
@@ -239,9 +221,10 @@ export default function App(props: any) {
                   <Step
                     sx={{ ':first-of-type': { pl: 0 }, ':last-of-type': { pr: 0} }}
                     key={step.name}
-                    completed={isStepCompleted(index)}
+                    completed={isStepCompleted(index, maxCompletedStep)}
+                    disabled={isStepButtonDisabled(index, maxCompletedStep)}
                   >
-                    <StepButton disabled={isStepButtonDisabled(index)} onClick={() => setActiveStep(index)}>
+                    <StepButton disabled={isStepButtonDisabled(index, maxCompletedStep)} onClick={() => setActiveStep(index)}>
                       <StepLabel>
                         {step.display_name}
                       </StepLabel>
@@ -293,9 +276,10 @@ export default function App(props: any) {
                     '& .MuiStepConnector-root': { top: { xs: 6, sm: 12 } },
                   }}
                   key={step.name}
-                  completed={isStepCompleted(index)}
+                  completed={isStepCompleted(index, maxCompletedStep)}
+                  disabled={isStepButtonDisabled(index, maxCompletedStep)}
                 >
-                  <StepButton disabled={isStepButtonDisabled(index)} onClick={() => setActiveStep(index)}>
+                  <StepButton disabled={isStepButtonDisabled(index, maxCompletedStep)} onClick={() => setActiveStep(index)}>
                     <StepLabel
                       sx={{ '.MuiStepLabel-labelContainer': { maxWidth: '70px' } }}
                     >
